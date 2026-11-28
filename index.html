@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nur Hakim Soleh — Distributed Systems & Enterprise Architecture</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090D16',
+            slatecard: '#101726',
+            slatehover: '#162033',
+            hairline: '#1E293B',
+            cyanaccent: '#38BDF8',
+            emeraldaccent: '#10B981',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090D16;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .grid-bg {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+    }
+    /* Wireframe Mode Overrides */
+    body.wireframe-mode {
+      background-color: #060911;
+    }
+    body.wireframe-mode .wf-card {
+      background: rgba(16, 23, 38, 0.25) !important;
+      border: 1px dashed rgba(56, 189, 248, 0.55) !important;
+      box-shadow: none !important;
+    }
+    body.wireframe-mode .wf-grid-overlay {
+      display: grid !important;
+    }
+    body.wireframe-mode .wf-tag {
+      display: inline-block !important;
+    }
+    /* Hide scrollbar on filter pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="grid-bg antialiased selection:bg-cyanaccent/30 selection:text-cyanaccent">
+
+  <!-- Figma 12-Column Grid Overlay (Visible in Wireframe Mode) -->
+  <div class="wf-grid-overlay hidden fixed inset-0 pointer-events-none z-40 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid-cols-4 md:grid-cols-12 gap-4 sm:gap-6">
+    <div class="bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+    <div class="bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+    <div class="bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+    <div class="bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+    <div class="hidden md:block bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+    <div class="hidden md:block bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+    <div class="hidden md:block bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+    <div class="hidden md:block bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+    <div class="hidden md:block bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+    <div class="hidden md:block bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+    <div class="hidden md:block bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+    <div class="hidden md:block bg-cyanaccent/[0.04] border-x border-cyanaccent/15 h-full"></div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-obsidian/85 border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <span class="w-2.5 h-2.5 rounded-full bg-emeraldaccent shadow-[0_0_10px_#10B981]"></span>
+        <span class="font-mono text-sm font-semibold tracking-wider text-slate-100 group-hover:text-cyanaccent transition">
+          [NHS // ARCH]
+        </span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+        <a href="#capabilities" class="hover:text-slate-100 transition">Capabilities</a>
+        <a href="#case-studies" class="hover:text-slate-100 transition">Case Studies</a>
+        <a href="#experience" class="hover:text-slate-100 transition">Experience</a>
+        <a href="#stack" class="hover:text-slate-100 transition">Tech Stack</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="wireframeToggle" onclick="toggleWireframe()"
+          class="min-h-[40px] px-3 py-1.5 rounded-lg border border-hairline bg-slatecard hover:border-cyanaccent/50 text-xs font-mono text-slate-300 flex items-center gap-2 transition">
+          <span id="wfDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="wfLabel">Wireframe: OFF</span>
+        </button>
+        <a href="#contact"
+          class="hidden sm:inline-flex min-h-[40px] items-center px-4 py-1.5 rounded-lg border border-cyanaccent/40 bg-cyanaccent/10 hover:bg-cyanaccent/20 text-xs font-mono font-medium text-cyanaccent transition">
+          Contact
+        </a>
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Toggle Menu"
+          class="md:hidden min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-hairline bg-slatecard text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-hairline bg-obsidian/95 px-4 py-4 space-y-2">
+      <a href="#capabilities" onclick="toggleMobileMenu()" class="block py-2.5 px-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slatecard">Capabilities</a>
+      <a href="#case-studies" onclick="toggleMobileMenu()" class="block py-2.5 px-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slatecard">Case Studies</a>
+      <a href="#experience" onclick="toggleMobileMenu()" class="block py-2.5 px-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slatecard">Experience</a>
+      <a href="#stack" onclick="toggleMobileMenu()" class="block py-2.5 px-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-slatecard">Tech Stack</a>
+      <a href="#contact" onclick="toggleMobileMenu()" class="block py-2.5 px-3 rounded-lg text-sm font-mono text-cyanaccent bg-cyanaccent/10 border border-cyanaccent/30">Contact Console</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- HERO SECTION -->
+    <section class="py-12 sm:py-16 lg:py-24 border-b border-hairline">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        
+        <!-- Left 7 Columns -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-full border border-hairline bg-slatecard/90 text-[11px] sm:text-xs font-mono text-cyanaccent">
+            <span class="w-1.5 h-1.5 rounded-full bg-emeraldaccent animate-pulse"></span>
+            <span>JAKARTA, INDONESIA • DISTRIBUTED SYSTEMS & CLOUD ARCHITECTURE</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-tight leading-[1.12] text-slate-50">
+            Architecting Resilient <span class="text-cyanaccent">Distributed Systems</span> & Enterprise Data Platforms.
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-400 leading-relaxed max-w-2xl">
+            <strong class="text-slate-200 font-medium">Nur Hakim Soleh</strong> — Technology Consultant & Senior Software Engineer with 10+ years of experience designing high-throughput microservices, Big Data-to-Anaplan planning pipelines, biometric e-KYC security, and Generative AI enterprise workflows.
+          </p>
+
+          <!-- CTA Buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
+            <a href="#case-studies"
+              class="min-h-[46px] px-6 py-3 rounded-lg bg-cyanaccent hover:bg-sky-300 text-obsidian font-semibold text-sm text-center transition shadow-[0_0_25px_rgba(56,189,248,0.25)]">
+              Explore Architecture Case Studies
+            </a>
+            <button onclick="openResumeModal()"
+              class="min-h-[46px] px-6 py-3 rounded-lg bg-slatecard hover:bg-slatehover border border-hairline text-slate-100 font-medium text-sm text-center transition">
+              View Executive Brief / CV
+            </button>
+          </div>
+
+          <!-- Direct Verified Links (No Phone Number) -->
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-mono text-slate-400">
+            <a href="mailto:Noorhakim.s91@gmail.com" class="hover:text-cyanaccent transition flex items-center gap-1.5">
+              <span>✉</span> Noorhakim.s91@gmail.com
+            </a>
+            <a href="https://www.linkedin.com/in/nur-hakim-soleh-7615b9b5/" target="_blank" rel="noopener noreferrer" class="hover:text-cyanaccent transition">
+              ↗ LinkedIn
+            </a>
+            <a href="https://github.com/omeganoor" target="_blank" rel="noopener noreferrer" class="hover:text-cyanaccent transition">
+              ↗ GitHub (@omeganoor)
+            </a>
+          </div>
+
+          <!-- Metric Strip -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-hairline">
+            <div>
+              <div class="font-display text-xl sm:text-2xl font-bold text-slate-100">10+ Yrs</div>
+              <div class="text-[11px] sm:text-xs font-mono text-slate-400 mt-0.5">Enterprise & Fintech</div>
+            </div>
+            <div>
+              <div class="font-display text-xl sm:text-2xl font-bold text-cyanaccent">1,000+ TPS</div>
+              <div class="text-[11px] sm:text-xs font-mono text-slate-400 mt-0.5">30+ Service Clusters</div>
+            </div>
+            <div>
+              <div class="font-display text-xl sm:text-2xl font-bold text-emeraldaccent">SEA Scale</div>
+              <div class="text-[11px] sm:text-xs font-mono text-slate-400 mt-0.5">Cloud, AI & EPM Sync</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Columns: Interactive System Telemetry Card -->
+        <div class="lg:col-span-5">
+          <div class="wf-card rounded-xl border border-hairline bg-slatecard/95 p-5 sm:p-6 shadow-2xl relative">
+            <span class="wf-tag hidden absolute -top-2.5 left-3 px-1.5 bg-obsidian text-[10px] font-mono text-cyanaccent">FRAME // TELEMETRY_NODE</span>
+            
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-hairline">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyanaccent"></span>
+                <span class="font-mono text-xs uppercase tracking-wider text-slate-300">Live Architecture Telemetry</span>
+              </div>
+              <span class="font-mono text-[11px] text-slate-500">X:01 // Y:04</span>
+            </div>
+
+            <p class="text-xs text-slate-400 mb-4">Select an architecture layer below to inspect production stack & design patterns:</p>
+
+            <!-- Interactive Nodes -->
+            <div class="space-y-2.5" id="telemetryNodes">
+              <button onclick="selectNode(0)" class="node-btn w-full text-left p-3.5 rounded-lg border border-cyanaccent/60 bg-slatehover transition flex items-center justify-between">
+                <div>
+                  <div class="font-mono text-[11px] text-cyanaccent">LAYER 01 // CORE & SWITCHING</div>
+                  <div class="text-sm font-semibold text-slate-100 mt-0.5">High-Throughput Microservices & ISO8583</div>
+                </div>
+                <span class="font-mono text-xs text-cyanaccent">ACTIVE</span>
+              </button>
+
+              <button onclick="selectNode(1)" class="node-btn w-full text-left p-3.5 rounded-lg border border-hairline bg-obsidian/60 hover:border-slate-600 transition flex items-center justify-between">
+                <div>
+                  <div class="font-mono text-[11px] text-slate-400">LAYER 02 // DATA & PLANNING</div>
+                  <div class="text-sm font-semibold text-slate-100 mt-0.5">Big Data to Anaplan Integration Hub</div>
+                </div>
+                <span class="font-mono text-xs text-slate-500">INSPECT</span>
+              </button>
+
+              <button onclick="selectNode(2)" class="node-btn w-full text-left p-3.5 rounded-lg border border-hairline bg-obsidian/60 hover:border-slate-600 transition flex items-center justify-between">
+                <div>
+                  <div class="font-mono text-[11px] text-slate-400">LAYER 03 // TRUST & COMPLIANCE</div>
+                  <div class="text-sm font-semibold text-slate-100 mt-0.5">Biometric e-KYC & PDPA Data Privacy</div>
+                </div>
+                <span class="font-mono text-xs text-slate-500">INSPECT</span>
+              </button>
+
+              <button onclick="selectNode(3)" class="node-btn w-full text-left p-3.5 rounded-lg border border-hairline bg-obsidian/60 hover:border-slate-600 transition flex items-center justify-between">
+                <div>
+                  <div class="font-mono text-[11px] text-slate-400">LAYER 04 // GEN-AI & WORKFLOWS</div>
+                  <div class="text-sm font-semibold text-slate-100 mt-0.5">BPMN Automation & Amazon Kendra Search</div>
+                </div>
+                <span class="font-mono text-xs text-slate-500">INSPECT</span>
+              </button>
+            </div>
+
+            <!-- Telemetry Inspector Output -->
+            <div id="telemetryInspector" class="mt-5 p-4 rounded-lg bg-obsidian border border-hairline font-mono text-xs space-y-2">
+              <div class="flex items-center justify-between text-emeraldaccent">
+                <span id="inspTitle">// CORE MICROSERVICES & BANKING SWITCHING</span>
+                <span>STATUS: VERIFIED</span>
+              </div>
+              <p id="inspDesc" class="text-slate-300 font-sans text-xs leading-relaxed">
+                Architected and maintained 30+ microservice clusters handling >1,000 TPS across travel payments, gaming portals, and core banking ATM/NPG switching.
+              </p>
+              <div id="inspTags" class="pt-1 flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-slatecard border border-hairline text-[11px] text-cyanaccent">Java / Spring WebFlux</span>
+                <span class="px-2 py-0.5 rounded bg-slatecard border border-hairline text-[11px] text-cyanaccent">Golang</span>
+                <span class="px-2 py-0.5 rounded bg-slatecard border border-hairline text-[11px] text-cyanaccent">Kafka</span>
+                <span class="px-2 py-0.5 rounded bg-slatecard border border-hairline text-[11px] text-cyanaccent">ISO8583 / NPG</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE CAPABILITIES -->
+    <section id="capabilities" class="py-14 sm:py-20 border-b border-hairline">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+        <div>
+          <span class="font-mono text-xs text-cyanaccent uppercase tracking-wider">01 // Architectural Pillars</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-50 mt-1">Core Engineering & Advisory Capabilities</h2>
+        </div>
+        <p class="text-sm text-slate-400 max-w-md">End-to-end technical leadership from monolith-to-microservice decomposition to regulated cloud & enterprise planning platforms.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="wf-card rounded-xl border border-hairline bg-slatecard p-6 space-y-3 hover:border-cyanaccent/40 transition">
+          <div class="font-mono text-xs text-cyanaccent">PILLAR 01 // DISTRIBUTED SYSTEMS</div>
+          <h3 class="font-display text-lg font-bold text-slate-100">High-Concurrency Microservices</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Rewriting legacy ESB and monolith architectures (Django, legacy Java) into reactive Spring WebFlux and Golang microservices sustaining 1,000+ TPS with Kafka event streaming.
+          </p>
+        </div>
+
+        <div class="wf-card rounded-xl border border-hairline bg-slatecard p-6 space-y-3 hover:border-cyanaccent/40 transition">
+          <div class="font-mono text-xs text-emeraldaccent">PILLAR 02 // ENTERPRISE DATA & EPM</div>
+          <h3 class="font-display text-lg font-bold text-slate-100">Big Data & Anaplan Orchestration</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Designing reliable data integration pipelines connecting enterprise Big Data platforms with Anaplan for centralized budgeting, financial planning, and consistent master data lineage.
+          </p>
+        </div>
+
+        <div class="wf-card rounded-xl border border-hairline bg-slatecard p-6 space-y-3 hover:border-cyanaccent/40 transition">
+          <div class="font-mono text-xs text-cyanaccent">PILLAR 03 // AI, SECURITY & FINTECH</div>
+          <h3 class="font-display text-lg font-bold text-slate-100">GenAI Workflows, e-KYC & Privacy</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Delivering Generative AI BPMN automation, Amazon Kendra smart search, PDPA-compliant healthcare encryption/RBAC platforms, and passive biometric liveness for telco & fintech onboarding.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASE STUDIES BENTO GRID -->
+    <section id="case-studies" class="py-14 sm:py-20 border-b border-hairline">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div>
+          <span class="font-mono text-xs text-cyanaccent uppercase tracking-wider">02 // Production Blueprints</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-50 mt-1">Selected Architecture Case Studies</h2>
+        </div>
+
+        <!-- Horizontal Scrollable Filter Pills on Mobile -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="filterBar">
+          <button onclick="filterCases('all', this)" class="filter-btn shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-cyanaccent text-obsidian font-mono text-xs font-semibold transition">ALL (06)</button>
+          <button onclick="filterCases('cloud-ai', this)" class="filter-btn shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-slatecard border border-hairline text-slate-300 hover:border-slate-500 font-mono text-xs transition">CLOUD, AI & EPM</button>
+          <button onclick="filterCases('microservices', this)" class="filter-btn shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-slatecard border border-hairline text-slate-300 hover:border-slate-500 font-mono text-xs transition">MICROSERVICES</button>
+          <button onclick="filterCases('security-fintech', this)" class="filter-btn shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-slatecard border border-hairline text-slate-300 hover:border-slate-500 font-mono text-xs transition">SECURITY & FINTECH</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="caseGrid">
+        <!-- Case 01 -->
+        <article data-category="cloud-ai" class="case-card wf-card rounded-xl border border-hairline bg-slatecard p-6 flex flex-col justify-between hover:border-cyanaccent/50 transition">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs text-cyanaccent">CASE // 01 • DELOITTE INDONESIA</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emeraldaccent/10 border border-emeraldaccent/30 font-mono text-[11px] text-emeraldaccent">DATA & ANAPLAN</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-100">Enterprise Big Data to Anaplan Integration Architecture</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Designed and implemented a scalable integration pipeline bridging enterprise Big Data platforms with Anaplan to support centralized budgeting and financial planning with high data consistency.
+            </p>
+          </div>
+          <div class="pt-6 mt-6 border-t border-hairline flex items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">Anaplan</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">Big Data</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">Python / SQL</span>
+            </div>
+            <button onclick="openCaseModal(0)" class="shrink-0 font-mono text-xs text-cyanaccent hover:underline">Inspect Blueprint →</button>
+          </div>
+        </article>
+
+        <!-- Case 02 -->
+        <article data-category="security-fintech" class="case-card wf-card rounded-xl border border-hairline bg-slatecard p-6 flex flex-col justify-between hover:border-cyanaccent/50 transition">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs text-cyanaccent">CASE // 02 • DELOITTE INDONESIA</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-cyanaccent/10 border border-cyanaccent/30 font-mono text-[11px] text-cyanaccent">PDPA & SECURITY</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-100">Government Healthcare Data Privacy Platform</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Led architecture and implementation of a regulatory-compliant healthcare data privacy platform featuring end-to-end encryption, dynamic data masking, and granular RBAC aligned with PDPA mandates.
+            </p>
+          </div>
+          <div class="pt-6 mt-6 border-t border-hairline flex items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">PDPA</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">Encryption</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">RBAC / Cloud</span>
+            </div>
+            <button onclick="openCaseModal(1)" class="shrink-0 font-mono text-xs text-cyanaccent hover:underline">Inspect Blueprint →</button>
+          </div>
+        </article>
+
+        <!-- Case 03 -->
+        <article data-category="cloud-ai" class="case-card wf-card rounded-xl border border-hairline bg-slatecard p-6 flex flex-col justify-between hover:border-cyanaccent/50 transition">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs text-cyanaccent">CASE // 03 • DELOITTE INDONESIA</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emeraldaccent/10 border border-emeraldaccent/30 font-mono text-[11px] text-emeraldaccent">GENERATIVE AI</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-100">GenAI BPMN Automation & Amazon Kendra Smart Search</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Spearheaded a Generative AI PoC automating BPMN workflow generation for Camunda orchestration, alongside an Amazon Kendra intelligent enterprise search system for context-aware discovery.
+            </p>
+          </div>
+          <div class="pt-6 mt-6 border-t border-hairline flex items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">Amazon Kendra</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">BPMN / Camunda</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">AWS</span>
+            </div>
+            <button onclick="openCaseModal(2)" class="shrink-0 font-mono text-xs text-cyanaccent hover:underline">Inspect Blueprint →</button>
+          </div>
+        </article>
+
+        <!-- Case 04 -->
+        <article data-category="microservices" class="case-card wf-card rounded-xl border border-hairline bg-slatecard p-6 flex flex-col justify-between hover:border-cyanaccent/50 transition">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs text-cyanaccent">CASE // 04 • 2K GAMES & TIKET.COM</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-cyanaccent/10 border border-cyanaccent/30 font-mono text-[11px] text-cyanaccent">HIGH-SCALE REWRITE</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-100">Monolith-to-Microservices Portal & Reactive Payment Clusters</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Rewrote 2K Games' account portal from Django monolith to Golang microservices with Zendesk SSO, and engineered 30+ reactive Java/Kafka payment & promo clusters at Tiket.com (GoPay, LinkAja, Lawson).
+            </p>
+          </div>
+          <div class="pt-6 mt-6 border-t border-hairline flex items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">Golang</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">Spring WebFlux</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">Kafka</span>
+            </div>
+            <button onclick="openCaseModal(3)" class="shrink-0 font-mono text-xs text-cyanaccent hover:underline">Inspect Blueprint →</button>
+          </div>
+        </article>
+
+        <!-- Case 05 -->
+        <article data-category="security-fintech" class="case-card wf-card rounded-xl border border-hairline bg-slatecard p-6 flex flex-col justify-between hover:border-cyanaccent/50 transition">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs text-cyanaccent">CASE // 05 • ELEMENT INC</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emeraldaccent/10 border border-emeraldaccent/30 font-mono text-[11px] text-emeraldaccent">BIOMETRIC E-KYC</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-100">Passive Liveness Detection & Identity Verification</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Implemented passive biometric liveness detection and e-KYC backend services on GCP for national-scale applications including Telkom myIndiHome and Amartha fintech onboarding.
+            </p>
+          </div>
+          <div class="pt-6 mt-6 border-t border-hairline flex items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">Java / Spring Boot</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">PostgreSQL</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">GCP / Docker</span>
+            </div>
+            <button onclick="openCaseModal(4)" class="shrink-0 font-mono text-xs text-cyanaccent hover:underline">Inspect Blueprint →</button>
+          </div>
+        </article>
+
+        <!-- Case 06 -->
+        <article data-category="security-fintech" class="case-card wf-card rounded-xl border border-hairline bg-slatecard p-6 flex flex-col justify-between hover:border-cyanaccent/50 transition">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs text-cyanaccent">CASE // 06 • BANK BTPN & ACCENTURE</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-cyanaccent/10 border border-cyanaccent/30 font-mono text-[11px] text-cyanaccent">CORE BANKING & ESB</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-slate-100">Core Banking Switching, NPG Gateway & 1,000+ TPS ESB Modernization</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Built ISO8583 banking switching services, Jenius onboarding APIs, National Payment Gateway (NPG) integrations, and led ESB-to-Java microservices rewrites sustaining 1,000+ TPS.
+            </p>
+          </div>
+          <div class="pt-6 mt-6 border-t border-hairline flex items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">ISO8583 / NDC</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">Oracle PL/SQL</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-hairline font-mono text-[11px] text-slate-300">OpenShift</span>
+            </div>
+            <button onclick="openCaseModal(5)" class="shrink-0 font-mono text-xs text-cyanaccent hover:underline">Inspect Blueprint →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE & EDUCATION TIMELINE -->
+    <section id="experience" class="py-14 sm:py-20 border-b border-hairline">
+      <div class="mb-10">
+        <span class="font-mono text-xs text-cyanaccent uppercase tracking-wider">03 // Career Trajectory</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-50 mt-1">Professional Experience & Academic Background</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Left 8 Cols: Career Ledger -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="wf-card rounded-xl border border-cyanaccent/40 bg-slatecard p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="font-display text-lg font-bold text-slate-100">Technology Consultant — Deloitte Indonesia</h3>
+              <span class="font-mono text-xs text-emeraldaccent">JUL 2024 – PRESENT</span>
+            </div>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+              Technical Advisor for SEA digital transformation: led GenAI BPMN workflow automation PoC, architected Amazon Kendra smart search, delivered PDPA healthcare data privacy platform, and engineered Big Data-to-Anaplan integration pipelines.
+            </p>
+          </div>
+
+          <div class="wf-card rounded-xl border border-hairline bg-slatecard p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="font-display text-lg font-bold text-slate-100">Software Engineer — Element Inc</h3>
+              <span class="font-mono text-xs text-slate-400">AUG 2021 – JUN 2024</span>
+            </div>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+              Delivered biometric authentication, passive liveness detection, and e-KYC backend services on GCP/PostgreSQL for major Indonesian enterprises including myIndiHome and Amartha.
+            </p>
+          </div>
+
+          <div class="wf-card rounded-xl border border-hairline bg-slatecard p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="font-display text-lg font-bold text-slate-100">Senior Software Engineer — 2K Games (AccelByte Inc)</h3>
+              <span class="font-mono text-xs text-slate-400">AUG 2020 – AUG 2021</span>
+            </div>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+              Rewrote the global 2K portal account system from Django monolith to Golang microservices on AWS, integrated Zendesk SSO, and built automated account verification schedulers.
+            </p>
+          </div>
+
+          <div class="wf-card rounded-xl border border-hairline bg-slatecard p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="font-display text-lg font-bold text-slate-100">Technical Architect Delivery Specialist — Accenture</h3>
+              <span class="font-mono text-xs text-slate-400">JUN 2020 – AUG 2020</span>
+            </div>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+              Maintained 20+ microservice clusters exceeding 1,000 TPS and designed technical blueprints to migrate legacy monolithic ESB workloads into Java Spring Boot microservices.
+            </p>
+          </div>
+
+          <div class="wf-card rounded-xl border border-hairline bg-slatecard p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="font-display text-lg font-bold text-slate-100">Senior Software Engineer — Tiket.com</h3>
+              <span class="font-mono text-xs text-slate-400">MAR 2019 – JUN 2020</span>
+            </div>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+              Maintained 30+ payment & promotion microservice clusters, integrated GoPay, LinkAja, and Lawson payments, and re-architected voucher/promo systems into Reactive Java (RxJava / Spring WebFlux) + Kafka.
+            </p>
+          </div>
+
+          <div class="wf-card rounded-xl border border-hairline bg-slatecard p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="font-display text-lg font-bold text-slate-100">Earlier Roles — ATI Business Group, Bank BTPN, Oberthur, Xlink & GMF AeroAsia</h3>
+              <span class="font-mono text-xs text-slate-400">2012 – FEB 2019</span>
+            </div>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+              Built Garuda Indonesia Fare Management & GDS systems (ATI), ISO8583 banking switching, Jenius onboarding, Visa BER & National Payment Gateway (Bank BTPN), Java Card SIM toolkits (Oberthur), NSICCS chip-card switching (Xlink), and avionics data tools (GMF).
+            </p>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Education & Certifications -->
+        <div class="lg:col-span-4 space-y-6">
+          <div class="wf-card rounded-xl border border-hairline bg-slatecard p-6 space-y-4">
+            <div class="font-mono text-xs text-cyanaccent uppercase">Academic Credentials</div>
+            
+            <div class="pb-4 border-b border-hairline">
+              <div class="font-display font-bold text-slate-100">Institut Teknologi Bandung (ITB)</div>
+              <div class="text-sm text-cyanaccent mt-0.5">Bachelor's Degree in Physics</div>
+              <div class="font-mono text-xs text-slate-500 mt-1">2009 – 2014</div>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Computational Physics, Electrical & Instrumentation Systems. Lab Assistant for Elementary, Computational, Electronic & Advanced Physics.
+              </p>
+            </div>
+
+            <div>
+              <div class="font-display font-bold text-slate-100">Institut Teknologi Bandung (ITB)</div>
+              <div class="text-sm text-slate-300 mt-0.5">Master's Coursework in Computer Science</div>
+              <div class="font-mono text-xs text-slate-500 mt-1">2021 – 2022 (Completed 2 Semesters)</div>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Graduate coursework in Computer Architecture, Data Management Systems, Machine Learning, Pattern Recognition & Algorithms.
+              </p>
+            </div>
+          </div>
+
+          <div class="wf-card rounded-xl border border-hairline bg-slatecard p-6 space-y-3">
+            <div class="font-mono text-xs text-emeraldaccent uppercase">Domain Specialization</div>
+            <ul class="space-y-2 text-xs text-slate-300 font-mono">
+              <li class="flex items-center gap-2"><span class="text-cyanaccent">▸</span> Distributed Microservices & Event-Driven</li>
+              <li class="flex items-center gap-2"><span class="text-cyanaccent">▸</span> Cloud Solution Architecture (AWS / GCP)</li>
+              <li class="flex items-center gap-2"><span class="text-cyanaccent">▸</span> Enterprise Data & Anaplan Integration</li>
+              <li class="flex items-center gap-2"><span class="text-cyanaccent">▸</span> Core Banking Switching (ISO8583 / NPG)</li>
+              <li class="flex items-center gap-2"><span class="text-cyanaccent">▸</span> Biometric e-KYC & PDPA Governance</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECHNICAL STACK MATRIX -->
+    <section id="stack" class="py-14 sm:py-20 border-b border-hairline">
+      <div class="mb-10">
+        <span class="font-mono text-xs text-cyanaccent uppercase tracking-wider">04 // Technology Matrix</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-50 mt-1">Production Stack & Protocols</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="wf-card rounded-xl border border-hairline bg-slatecard p-5 space-y-3">
+          <div class="font-mono text-xs text-cyanaccent">01 // LANGUAGES & FRAMEWORKS</div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Java</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Spring Boot / WebFlux</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">RxJava</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Golang</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Python</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Node.js / JS</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">C / C++</span>
+          </div>
+        </div>
+
+        <div class="wf-card rounded-xl border border-hairline bg-slatecard p-5 space-y-3">
+          <div class="font-mono text-xs text-emeraldaccent">02 // CLOUD & STREAMING</div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">AWS</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Google Cloud (GCP)</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Apache Kafka</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">RabbitMQ</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Docker / OpenShift</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Linux / Bash</span>
+          </div>
+        </div>
+
+        <div class="wf-card rounded-xl border border-hairline bg-slatecard p-5 space-y-3">
+          <div class="font-mono text-xs text-cyanaccent">03 // DATA & EPM SYSTEMS</div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Anaplan Integration</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">PostgreSQL</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Oracle PL/SQL</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">MySQL</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">MongoDB</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Sybase SQL</span>
+          </div>
+        </div>
+
+        <div class="wf-card rounded-xl border border-hairline bg-slatecard p-5 space-y-3">
+          <div class="font-mono text-xs text-emeraldaccent">04 // AI, PROTOCOLS & OPS</div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Amazon Kendra</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">BPMN / Camunda</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">ISO8583 / NDC</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Grafana / Kibana</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">New Relic</span>
+            <span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-slate-200">Jenkins / Git</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT CONSOLE -->
+    <section id="contact" class="py-14 sm:py-20">
+      <div class="wf-card rounded-2xl border border-hairline bg-slatecard p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <span class="font-mono text-xs text-emeraldaccent uppercase tracking-wider">05 // Direct Transmission</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-50">Let's Architect Your Next Critical System</h2>
+          <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
+            Available for principal engineering leadership, distributed systems architecture advisory, cloud modernization, and enterprise data/EPM integration initiatives.
+          </p>
+          <div class="space-y-2 pt-2 font-mono text-xs text-slate-300">
+            <div>LOCATION: Jakarta / South Tangerang, Indonesia (UTC+7)</div>
+            <div>EMAIL: <a href="mailto:Noorhakim.s91@gmail.com" class="text-cyanaccent hover:underline">Noorhakim.s91@gmail.com</a></div>
+            <div class="flex gap-4 pt-1">
+              <a href="https://www.linkedin.com/in/nur-hakim-soleh-7615b9b5/" target="_blank" rel="noopener noreferrer" class="text-cyanaccent hover:underline">LinkedIn Profile ↗</a>
+              <a href="https://github.com/omeganoor" target="_blank" rel="noopener noreferrer" class="text-cyanaccent hover:underline">GitHub (@omeganoor) ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <form onsubmit="handleContactSubmit(event)" class="lg:col-span-6 space-y-4 bg-obsidian/80 p-5 sm:p-6 rounded-xl border border-hairline">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-mono text-[11px] text-slate-400 mb-1.5">YOUR NAME</label>
+              <input type="text" id="senderName" required placeholder="Alex Wijaya"
+                class="w-full min-h-[44px] px-3.5 rounded-lg bg-slatecard border border-hairline text-sm text-slate-100 focus:outline-none focus:border-cyanaccent">
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] text-slate-400 mb-1.5">WORK EMAIL</label>
+              <input type="email" id="senderEmail" required placeholder="alex@company.com"
+                class="w-full min-h-[44px] px-3.5 rounded-lg bg-slatecard border border-hairline text-sm text-slate-100 focus:outline-none focus:border-cyanaccent">
+            </div>
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] text-slate-400 mb-1.5">PROJECT / ADVISORY SCOPE</label>
+            <textarea id="senderMsg" rows="3" required placeholder="Tell me about your architecture goals, timeline, or engineering challenges..."
+              class="w-full p-3.5 rounded-lg bg-slatecard border border-hairline text-sm text-slate-100 focus:outline-none focus:border-cyanaccent"></textarea>
+          </div>
+          <button type="submit"
+            class="w-full min-h-[46px] rounded-lg bg-cyanaccent hover:bg-sky-300 text-obsidian font-semibold text-sm transition">
+            Transmit Inquiry via Email →
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Minimal Footer -->
+  <footer class="border-t border-hairline py-8 bg-obsidian">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-500">
+      <div>© 2026 NUR HAKIM SOLEH // DISTRIBUTED SYSTEMS & ENTERPRISE ARCHITECTURE</div>
+      <div class="flex items-center gap-6">
+        <a href="mailto:Noorhakim.s91@gmail.com" class="hover:text-cyanaccent transition">EMAIL</a>
+        <a href="https://www.linkedin.com/in/nur-hakim-soleh-7615b9b5/" target="_blank" rel="noopener noreferrer" class="hover:text-cyanaccent transition">LINKEDIN</a>
+        <a href="https://github.com/omeganoor" target="_blank" rel="noopener noreferrer" class="hover:text-cyanaccent transition">GITHUB</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CASE STUDY BLUEPRINT MODAL -->
+  <div id="caseModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-2xl rounded-t-2xl sm:rounded-2xl border border-hairline bg-slatecard p-6 sm:p-8 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-hairline pb-4">
+        <div>
+          <span id="mOrg" class="font-mono text-xs text-cyanaccent"></span>
+          <h3 id="mTitle" class="font-display text-xl sm:text-2xl font-bold text-slate-50 mt-1"></h3>
+        </div>
+        <button onclick="closeCaseModal()" class="min-h-[40px] min-w-[40px] rounded-lg border border-hairline bg-obsidian text-slate-300 hover:text-white font-mono text-sm">✕</button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div class="p-4 rounded-xl bg-obsidian border border-hairline">
+          <div class="font-mono text-xs text-slate-400 mb-1">01 // ARCHITECTURAL CHALLENGE</div>
+          <p id="mChallenge" class="text-slate-200 leading-relaxed"></p>
+        </div>
+        <div class="p-4 rounded-xl bg-obsidian border border-hairline">
+          <div class="font-mono text-xs text-cyanaccent mb-1">02 // SYSTEM DESIGN & EXECUTION</div>
+          <p id="mDesign" class="text-slate-200 leading-relaxed"></p>
+        </div>
+        <div class="p-4 rounded-xl bg-obsidian border border-hairline">
+          <div class="font-mono text-xs text-emeraldaccent mb-1">03 // DELIVERED IMPACT</div>
+          <p id="mImpact" class="text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div id="mTags" class="flex flex-wrap gap-2 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- EXECUTIVE BRIEF / RESUME MODAL -->
+  <div id="resumeModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-2xl rounded-t-2xl sm:rounded-2xl border border-hairline bg-slatecard p-6 sm:p-8 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-hairline pb-4">
+        <div>
+          <span class="font-mono text-xs text-emeraldaccent">EXECUTIVE PROFILE BRIEF</span>
+          <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-50 mt-1">Nur Hakim Soleh</h3>
+          <p class="text-xs font-mono text-slate-400 mt-0.5">Jakarta, Indonesia • Noorhakim.s91@gmail.com</p>
+        </div>
+        <button onclick="closeResumeModal()" class="min-h-[40px] min-w-[40px] rounded-lg border border-hairline bg-obsidian text-slate-300 hover:text-white font-mono text-sm">✕</button>
+      </div>
+
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Software Engineer & Technology Consultant with 10+ years of experience architecting, scaling, and modernizing distributed microservice ecosystems, financial switching networks, biometric e-KYC platforms, and enterprise Big Data-to-Anaplan planning integrations across Southeast Asia.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+        <div class="p-3.5 rounded-lg bg-obsidian border border-hairline">
+          <div class="text-cyanaccent mb-1">CURRENT ROLE</div>
+          <div class="text-slate-200">Technology Consultant @ Deloitte Indonesia</div>
+        </div>
+        <div class="p-3.5 rounded-lg bg-obsidian border border-hairline">
+          <div class="text-cyanaccent mb-1">EDUCATION</div>
+          <div class="text-slate-200">B.Sc. Physics — Institut Teknologi Bandung (ITB)</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button onclick="downloadBriefTxt()" class="flex-1 min-h-[44px] px-4 py-2.5 rounded-lg bg-cyanaccent text-obsidian font-semibold text-xs font-mono hover:bg-sky-300 transition">
+          Download Summary (.TXT)
+        </button>
+        <button onclick="window.print()" class="flex-1 min-h-[44px] px-4 py-2.5 rounded-lg bg-obsidian border border-hairline text-slate-200 font-mono text-xs hover:border-slate-500 transition">
+          Print / Save as PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Wireframe Toggle
+    let wireframeActive = false;
+    function toggleWireframe() {
+      wireframeActive = !wireframeActive;
+      document.body.classList.toggle('wireframe-mode', wireframeActive);
+      const label = document.getElementById('wfLabel');
+      const dot = document.getElementById('wfDot');
+      label.textContent = wireframeActive ? 'Wireframe: ON' : 'Wireframe: OFF';
+      dot.className = wireframeActive
+        ? 'w-2 h-2 rounded-full bg-cyanaccent shadow-[0_0_8px_#38BDF8]'
+        : 'w-2 h-2 rounded-full bg-slate-500';
+    }
+
+    // Mobile Menu Toggle
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    // Interactive Telemetry Nodes
+    const telemetryData = [
+      {
+        title: '// LAYER 01: CORE MICROSERVICES & BANKING SWITCHING',
+        desc: 'Architected and maintained 30+ microservice clusters sustaining >1,000 TPS across travel payments (Tiket.com), gaming accounts (2K Games), ESB rewrites (Accenture), and ISO8583/NPG core banking switching (BTPN).',
+        tags: ['Java / Spring WebFlux', 'Golang', 'Apache Kafka', 'ISO8583 / NDC', 'Oracle & PostgreSQL']
+      },
+      {
+        title: '// LAYER 02: BIG DATA & ANAPLAN INTEGRATION HUB',
+        desc: 'Designed scalable data integration pipelines at Deloitte Indonesia connecting enterprise Big Data platforms with Anaplan to power centralized budgeting, financial planning, and reconciled data lineage.',
+        tags: ['Anaplan EPM', 'Big Data Pipelines', 'Python', 'MySQL / SQL', 'REST APIs']
+      },
+      {
+        title: '// LAYER 03: BIOMETRIC E-KYC & PDPA DATA PRIVACY',
+        desc: 'Delivered passive biometric liveness & e-KYC onboarding for myIndiHome and Amartha (Element Inc), plus a PDPA-compliant government healthcare privacy platform with encryption, masking, and RBAC (Deloitte).',
+        tags: ['Passive Liveness e-KYC', 'PDPA Compliance', 'Data Masking & RBAC', 'GCP & AWS', 'Docker']
+      },
+      {
+        title: '// LAYER 04: GEN-AI WORKFLOWS & SMART SEARCH',
+        desc: 'Led a Generative AI PoC automating BPMN workflow generation for Camunda orchestration and delivered an enterprise Amazon Kendra smart search platform for context-aware knowledge discovery.',
+        tags: ['Amazon Kendra', 'GenAI BPMN Automation', 'Camunda Orchestration', 'AWS Cloud', 'Python']
+      }
+    ];
+
+    function selectNode(idx) {
+      const btns = document.querySelectorAll('.node-btn');
+      btns.forEach((b, i) => {
+        if (i === idx) {
+          b.className = 'node-btn w-full text-left p-3.5 rounded-lg border border-cyanaccent/60 bg-slatehover transition flex items-center justify-between';
+          b.querySelector('span').textContent = 'ACTIVE';
+          b.querySelector('span').className = 'font-mono text-xs text-cyanaccent';
+        } else {
+          b.className = 'node-btn w-full text-left p-3.5 rounded-lg border border-hairline bg-obsidian/60 hover:border-slate-600 transition flex items-center justify-between';
+          b.querySelector('span').textContent = 'INSPECT';
+          b.querySelector('span').className = 'font-mono text-xs text-slate-500';
+        }
+      });
+      const item = telemetryData[idx];
+      document.getElementById('inspTitle').textContent = item.title;
+      document.getElementById('inspDesc').textContent = item.desc;
+      document.getElementById('inspTags').innerHTML = item.tags.map(t =>
+        `<span class="px-2 py-0.5 rounded bg-slatecard border border-hairline text-[11px] text-cyanaccent">${t}</span>`
+      ).join('');
+    }
+
+    // Case Study Filtering
+    function filterCases(category, btnEl) {
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.className = 'filter-btn shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-slatecard border border-hairline text-slate-300 hover:border-slate-500 font-mono text-xs transition';
+      });
+      btnEl.className = 'filter-btn shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-cyanaccent text-obsidian font-mono text-xs font-semibold transition';
+
+      document.querySelectorAll('.case-card').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    // Case Study Modal Data
+    const caseDetails = [
+      {
+        org: 'CASE // 01 • DELOITTE INDONESIA',
+        title: 'Enterprise Big Data to Anaplan Integration Architecture',
+        challenge: 'Enterprise financial planning and budgeting workflows required synchronized, governed data flows between large-scale Big Data repositories and centralized Anaplan planning models.',
+        design: 'Architected automated ETL/API integration pipelines with schema validation, transformation rules, and deterministic scheduling connecting Big Data layers directly into Anaplan.',
+        impact: 'Improved cross-platform data consistency, eliminated manual reconciliation bottlenecks, and increased financial planning reliability across Anaplan systems.',
+        tags: ['Anaplan', 'Big Data', 'Python', 'SQL', 'Cloud Integration']
+      },
+      {
+        org: 'CASE // 02 • DELOITTE INDONESIA',
+        title: 'Government Healthcare Data Privacy Platform',
+        challenge: 'A public-sector healthcare organization needed strict technical safeguards to protect sensitive patient records under PDPA and national regulatory mandates.',
+        design: 'Led architecture and implementation of field-level encryption, dynamic data masking, and fine-grained Role-Based Access Control (RBAC) across cloud and database tiers.',
+        impact: 'Achieved full alignment with PDPA and government security standards while preserving controlled analytical access for authorized healthcare teams.',
+        tags: ['PDPA', 'Encryption', 'Data Masking', 'RBAC', 'Cloud Security']
+      },
+      {
+        org: 'CASE // 03 • DELOITTE INDONESIA',
+        title: 'GenAI BPMN Automation & Amazon Kendra Smart Search',
+        challenge: 'Enterprise teams faced slow manual business process modeling and fragmented document discovery across large internal knowledge repositories.',
+        design: 'Built a Generative AI PoC to translate process specifications into BPMN diagrams for Camunda orchestration, alongside an Amazon Kendra semantic search solution.',
+        impact: 'Accelerated process design cycles and significantly improved enterprise information retrieval accuracy through context-aware search.',
+        tags: ['Amazon Kendra', 'Generative AI', 'BPMN / Camunda', 'AWS', 'Python']
+      },
+      {
+        org: 'CASE // 04 • 2K GAMES (ACCELBYTE) & TIKET.COM',
+        title: 'Monolith-to-Microservices Portal & Reactive Payment Clusters',
+        challenge: 'Legacy monolithic systems (Django account portal at 2K Games; monolithic voucher/promo engine at Tiket.com) constrained deployment velocity and peak concurrency.',
+        design: 'Rewrote the 2K portal into Golang microservices with Zendesk SSO on AWS, and migrated Tiket.com promo/gift-card services to Reactive Java (RxJava, Spring WebFlux) and Kafka while integrating GoPay, LinkAja, and Lawson payments.',
+        impact: 'Delivered resilient, independently scalable microservice clusters supporting global gaming logins and high-volume Southeast Asian travel transactions.',
+        tags: ['Golang', 'Spring WebFlux', 'RxJava', 'Kafka', 'MongoDB & PostgreSQL']
+      },
+      {
+        org: 'CASE // 05 • ELEMENT INC',
+        title: 'Passive Liveness Detection & Biometric e-KYC',
+        challenge: 'Digital onboarding for telecom and lending platforms required frictionless user verification resilient against spoofing and identity fraud.',
+        design: 'Engineered Java/Spring Boot biometric backend services and passive liveness detection APIs deployed on GCP with PostgreSQL and Docker.',
+        impact: 'Enabled secure, compliant, and seamless digital customer onboarding for Telkom myIndiHome and Amartha.',
+        tags: ['Java', 'Spring Boot', 'PostgreSQL', 'GCP', 'Biometric e-KYC']
+      },
+      {
+        org: 'CASE // 06 • BANK BTPN & ACCENTURE',
+        title: 'Core Banking Switching, NPG Gateway & 1,000+ TPS ESB Modernization',
+        challenge: 'Mission-critical banking channels and legacy ESB middleware demanded deterministic low-latency transaction processing and national payment interoperability.',
+        design: 'Developed ISO8583 ATM/EDC switching modules, Jenius onboarding services, Visa BER compliance updates, National Payment Gateway (NPG) integrations, and led ESB-to-Spring Boot microservice rewrites.',
+        impact: 'Sustained >1,000 TPS across 20+ clusters and enabled nationwide ATM Bersama / Prima EDC interoperability.',
+        tags: ['ISO8583', 'NDC Protocol', 'Oracle PL/SQL', 'Java Spring Boot', 'OpenShift']
+      }
+    ];
+
+    function openCaseModal(idx) {
+      const c = caseDetails[idx];
+      document.getElementById('mOrg').textContent = c.org;
+      document.getElementById('mTitle').textContent = c.title;
+      document.getElementById('mChallenge').textContent = c.challenge;
+      document.getElementById('mDesign').textContent = c.design;
+      document.getElementById('mImpact').textContent = c.impact;
+      document.getElementById('mTags').innerHTML = c.tags.map(t =>
+        `<span class="px-2.5 py-1 rounded bg-obsidian border border-hairline font-mono text-xs text-cyanaccent">${t}</span>`
+      ).join('');
+      document.getElementById('caseModal').classList.remove('hidden');
+    }
+
+    function closeCaseModal() {
+      document.getElementById('caseModal').classList.add('hidden');
+    }
+
+    function openResumeModal() {
+      document.getElementById('resumeModal').classList.remove('hidden');
+    }
+
+    function closeResumeModal() {
+      document.getElementById('resumeModal').classList.add('hidden');
+    }
+
+    function downloadBriefTxt() {
+      const content = `NUR HAKIM SOLEH
+Distributed Systems & Enterprise Architecture | Technology Consultant
+Location: Jakarta, Indonesia
+Email: Noorhakim.s91@gmail.com
+LinkedIn: https://www.linkedin.com/in/nur-hakim-soleh-7615b9b5/
+GitHub: https://github.com/omeganoor
+
+SUMMARY
+Software Engineer & Technology Consultant with 10+ years of experience designing high-throughput microservices (1,000+ TPS), Big Data-to-Anaplan enterprise integrations, PDPA data privacy platforms, biometric e-KYC services, and Generative AI workflows.
+
+EXPERIENCE HIGHLIGHTS
+- Technology Consultant | Deloitte Indonesia (Jul 2024 - Present)
+- Software Engineer | Element Inc (Aug 2021 - Jun 2024)
+- Senior Software Engineer | 2K Games / AccelByte (Aug 2020 - Aug 2021)
+- Technical Architect Delivery Specialist | Accenture (Jun 2020 - Aug 2020)
+- Senior Software Engineer | Tiket.com (Mar 2019 - Jun 2020)
+- Software / Implementation Engineer | ATI Business Group, Bank BTPN, Oberthur Tech, Xlink Software (2014 - 2019)
+
+EDUCATION
+- Bachelor's Degree in Physics, Institut Teknologi Bandung (ITB)
+- Master's Coursework in Computer Science, Institut Teknologi Bandung (ITB)
+`;
+      const blob = new Blob([content], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Nur_Hakim_Soleh_Executive_Brief.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('senderName').value;
+      const email = document.getElementById('senderEmail').value;
+      const msg = document.getElementById('senderMsg').value;
+      const subject = encodeURIComponent(`Architecture / Engineering Inquiry from ${name}`);
+      const body = encodeURIComponent(`Name: ${name}
+Email: ${email}
+
+${msg}`);
+      window.location.href = `mailto:Noorhakim.s91@gmail.com?subject=${subject}&body=${body}`;
+    }
+  </script>
+</body>
+</html>
